@@ -1,0 +1,4 @@
+0.0001 0.0025 93 ref 1 full 1 switch 0 forward 0 max forward error in deg 3.856662444211487e-05
+1e-07 0.0025 93 ref 2 full 2 switch 22 forward 0 max forward error in deg 3.8599327863953696e-08
+0.0001 0.00125 10 ref 1 full 1 switch 0 forward 0 max forward error in deg 3.856659348579443e-05
+1e-07 0.00125 10 ref 2 full 2 switch 5 forward 0 max forward error in deg 3.856824424958199e-08

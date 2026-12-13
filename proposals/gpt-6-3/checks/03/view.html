@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12点で戻る道</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:970px;background:#f7f6f0;color:#19394a;font:16px/1.65 system-ui,sans-serif}h1{font-size:clamp(23px,4vw,38px);margin:.1em 0}small{color:#475e65}article{background:white;padding:16px;border-radius:9px}svg{width:100%;display:block}button,select{border:1px solid #819296;background:#fff;border-radius:7px;color:inherit;font:inherit;padding:.25em .65em;margin:.15em;cursor:pointer}button[aria-pressed=true]{background:#19394a;color:white}input{width:100%;accent-color:#19394a}b{color:#027568}em{color:#ac4520;font-style:normal}#score{font-size:1.16em;font-weight:bold}fieldset{border:none;padding:0;margin:.6em 0}p{margin:.65em 0}text{font:15px system-ui,sans-serif;fill:#455a63}
+</style>
+<small>COMMON MOTION LAB　／　03　　記録と再開</small>
+<h1>94点で見失う一周を、12点で拾う</h1>
+<p>時刻0から5までの同じ回転を、どこで記録するか。点のあいだは円周上の短い方を進んだと読んで、時刻5から再開する。</p>
+<fieldset id="tabs"><button value="gap">7点抜く</button><button value="stream">12点・運動に合わせる</button><button value="even">12点・ほぼ等間隔</button><button value="speed_bound">21点・等間隔</button><button value="original">全101点</button></fieldset>
+<article>
+<div id="score"></div>
+<svg viewBox="0 0 780 311" id="graph" role="img" aria-label="時刻ごとの回転数と復元値"></svg>
+<small><b>緑の線　元の回転</b>　<em>橙の破線　記録から復元</em>　黒点は記録位置。横軸は模型の時刻、縦軸は累積回転数。</small>
+<div id="gap">
+<label for="cut" id="label"></label><input type="range" min="0" max="92" value="11" id="cut">
+<label>一点戻す位置 <select id="back"><option value="0">なし</option><option value="1">左端寄り</option><option value="4">中央</option><option value="7">右端寄り</option></select></label>
+</div>
+</article>
+<p>初期残差 <select id="seed"><option value="0">10⁻⁷</option><option value="1">10⁻⁴</option></select>　<span id="out"></span></p>
+<p id="comment"></p>
+<small>時刻120の枝は3+1縮約モデルの実測表から表示。回転の巻き数指数は終点で最も近い整数。両端と共回転座標を別途保持する方式。初期残差の変更は別の対照試験になる。</small>
+<script>
+const [p,policies,results]=[[0.0, 0.08509681612385878, 0.1662223909826247, 0.2409002972588346, 0.3081924010207566, 0.36855717310495123, 0.4234127771778838, 0.47470770577777405, 0.52462158698345, 0.5753822613669476, 0.6291300784467988, 0.6877505548508946, 0.7526101350075844, 0.8241801106523543, 0.9016486647765802, 0.9827724306074224, 1.0642438503114748, 1.142570828291591, 1.2150462143850784, 1.2803014915977986, 1.3382986643545653, 1.3899820036393218, 1.4368763204879815, 1.4807861262303559, 1.5236186775217084, 1.5672913369820245, 1.6136680493088404, 1.66446989093221, 1.721109058271529, 1.7844143134985009, 1.8542746797476397, 1.9293413408891011, 2.007033351166036, 2.0840295510140385, 2.1571203704552206, 2.2239926390661218, 2.283579057895904, 2.3359489699723985, 2.3819671745407485, 2.422946812660747, 2.4604026448626364, 2.495913816329177, 2.5310645447012368, 2.567424818157156, 2.6065368632670514, 2.649875074380299, 2.6987459095418433, 2.7540974182102587, 2.8162330625706797, 2.884492330900135, 2.957062597949633, 3.0311346840558127, 3.103478005632853, 3.1712181767449255, 3.2324306122408824, 3.2863171957150166, 3.333028060354522, 3.3733391484182826, 3.4083555435966737, 3.439308867539694, 3.4674474522126486, 3.4939928907828355, 3.52013595814169, 3.547051355097743, 3.575916054309992, 3.607917662223456, 3.644236947403912, 3.6859837750246527, 3.7340623533515984, 3.7889502081813844, 3.850412309659011, 3.9172462271189734, 3.9872304836710706, 4.05742692040115, 4.12479883014145, 4.186871941862826, 4.242129864643302, 4.290040497122932, 4.33083129383249, 4.365193938495004, 4.394036419536607, 4.418319529561574, 4.438968291568349, 4.456835108822183, 4.472693779250499, 4.487250062241578, 4.501160283823452, 4.5150533725844575, 4.529553948144647, 4.545305073195806, 4.562989307463284, 4.583345803187839, 4.6071791638148065, 4.635352332862625, 4.6687508050406485, 4.708200083957498, 4.754316871457133, 4.807286784939208, 4.8666008419961555, 4.9308504759426945, 4.997734402429994], {"original": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100], "stream": [0, 7, 14, 21, 30, 37, 48, 55, 68, 75, 94, 100], "even": [0, 9, 18, 27, 36, 45, 55, 64, 73, 82, 91, 100], "speed_bound": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100], "endpoints": [0, 100], "dense_gap": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]}, [{"5": 2, "1": 0, "0": 0, "4": 1}, {"5": 1, "1": 0, "0": 0, "4": 1}]];
+const el=id=>document.getElementById(id);
+let mode='gap';
+function draw(){
+ const k=+el('cut').value,back=+el('back').value;
+ const ids=mode==='gap'?policies.original.filter(i=>i<=k||i>=k+8||i===k+back):policies[mode];
+ let y=0,rec=[0];
+ for(let j=1;j<ids.length;j++){let d=p[ids[j]]-p[ids[j-1]];y+=d-Math.round(d);rec.push(y)}
+ const x=i=>51+7*i,h=v=>269-45*v;
+ let s='';
+ for(let j=0;j<=5;j++) s+='<path stroke="#e4e8e7" d="M51 '+h(j)+'H751"/><text x="23" y="'+(h(j)+5)+'">'+j+'</text><text x="'+(x(j*20)-4)+'" y="298">'+j+'</text>';
+ if(mode==='gap')s+='<rect fill="#f5dabb" fill-opacity=".6" x="'+x(k)+'" y="26" width="56" height="246"/>';
+ const line=(is,vs)=>is.map((i,j)=>x(i)+','+h(vs[j])).join(' ');
+ s+='<polyline fill="none" stroke="#027568" stroke-width="4" points="'+line(policies.original,p)+'"/><polyline fill="none" stroke="#c95521" stroke-width="2.5" stroke-dasharray="6 4" points="'+line(ids,rec)+'"/>';
+ for(const i of ids)s+='<circle fill="#172d3b" cx="'+x(i)+'" cy="'+h(p[i])+'" r="2.9"/>';
+ el('graph').innerHTML=s;
+ const row=results[+el('seed').value],num=Math.round(y),br=row[num];
+ el('score').textContent=ids.length+'点を保存　 復元 '+y.toFixed(3)+' 周　 元の回転 '+p[100].toFixed(3)+' 周';
+ el('gap').hidden=mode!=='gap';
+ el('label').textContent='記録を間引く区間　'+(k/20).toFixed(2)+' 〜 '+((k+8)/20).toFixed(2)+'　 元の進み '+((p[k+8]-p[k])*360).toFixed(1)+'°';
+ el('out').textContent='継続時の枝 '+row[5]+'　→　再開時の枝 '+br;
+ el('comment').textContent=num===5?'途中の回転を正しく復元した。':br===row[5]?'巻き数は変わったが、枝は変わらなかった。':'巻き数の読み違いが、再開後に選ばれる枝まで届いた。';
+ for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t.value===mode));
+}
+for(const t of el('tabs').children)t.onclick=()=>{mode=t.value;draw()};
+for(const name of ['cut','back','seed'])el(name).oninput=draw;
+draw()
+</script></html>

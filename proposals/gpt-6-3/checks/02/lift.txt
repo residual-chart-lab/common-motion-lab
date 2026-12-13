@@ -1,0 +1,8 @@
+closed vertex walks 2730
+1.0 0.01 libration q turns -0.1970486 complete 0 label 0 total L 0.0
+1.0 0.005 libration q turns -0.196938 complete 0 label 0 total L 0.0
+1.8 0.01 rotation q turns 6.8285553 complete 6 label 0 total L 0.0
+1.8 0.005 rotation q turns 6.8270989 complete 6 label 0 total L 0.0
+-1.8 0.01 rotation q turns -6.8285553 complete -6 label 0 total L 0.0
+-1.8 0.005 rotation q turns -6.8270989 complete -6 label 0 total L 0.0
+endpoint ambiguity checked for turns -1,0,1,3

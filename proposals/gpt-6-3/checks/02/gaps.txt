@@ -1,0 +1,8 @@
+native exact recoveries 120 ternary + 25 rational incl. zero
+abc (3, -1, 1, 1) 1
+acb (-3, 1, -1, -1) -1
+aabbcc (-12, 0, 0, 0) 4
+aabccb (-12, 0, 0, 0) 0
+abcabcabcabcabcabc (-1728, 0, 0, 0) 6
+acbacbacbacbacbacb (-1728, 0, 0, 0) -6
+all 15 gap omissions from lengths 2 to 6 give collisions
